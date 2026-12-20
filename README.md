@@ -24,7 +24,7 @@ MedicEYE is a 100% on-premise computer vision and facility dispatch system built
 
 ## Live Demo
 
-* **Demo Video:** [Watch `mediceye.mp4`](./mediceye.mp4) *(Tip: edit `README.md` on GitHub and drag-and-drop `mediceye.mp4` directly here to replace this link with an inline playable video player.)*
+* **Demo Video:** [Watch `mediceye.mp4`](./mediceye.mp4) *
 
 ---
 
