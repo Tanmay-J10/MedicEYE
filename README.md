@@ -175,7 +175,50 @@ Open on any device connected to the local LAN:
 Select either **Admin Console** or **Floor Keeper (iPad)** on the sign-in screen.
 
 ---
+## Engineering Evolution: CivicEye 360 → MedicEYE
 
+MedicEYE builds upon the engineering foundation established during the development of **CivicEye 360**, an Edge AI-based infrastructure inspection platform. While both projects address different real-world problems, they share a common engineering philosophy: bringing computer vision and AI inference closer to the physical environment through locally processed, hardware-accelerated systems.
+
+Rather than being a direct continuation or a repackaging of CivicEye 360, MedicEYE represents an adaptation of these engineering principles to a new operational environment.
+
+### What Carried Forward
+
+The experience gained from CivicEye 360 informed several foundational decisions in MedicEYE:
+
+- **Edge AI Architecture:** Continued use of Raspberry Pi 5 and Hailo-8L acceleration to perform inference locally rather than relying on cloud-based processing.
+- **Computer Vision Pipeline:** Building upon YOLO-based object detection workflows, model training, optimization and deployment through the Hailo execution environment.
+- **Hardware-Software Integration:** Applying lessons from integrating cameras, embedded compute and real-time processing into a cohesive system.
+- **Local-First Processing:** Maintaining a design philosophy where image processing and operational data handling remain within the deployment environment.
+
+### What Evolved
+
+| CivicEye 360 | MedicEYE |
+|---|---|
+| Mobile robotic inspection | Stationary multi-camera monitoring |
+| Outdoor infrastructure hazards | Indoor wet-floor and litter detection |
+| GPS-based spatial localization | Floor-plan-based incident localization |
+| Object detection and severity estimation | Temporal persistence and incident verification |
+| Municipal repair assessment | Housekeeping task management |
+| Command-oriented monitoring | Role-based operational dashboards |
+
+### New Engineering Contributions in MedicEYE
+
+MedicEYE extends beyond object detection by introducing an operational incident-management layer:
+
+1. **Temporal Persistence Filtering:** Evaluates detections over time to reduce transient false alarms before creating incidents.
+2. **Multi-Camera Orchestration:** Implements camera scheduling and frame management to support multiple video sources on resource-constrained edge hardware.
+3. **Incident Lifecycle Management:** Connects AI detections to actionable housekeeping tickets and tracks their resolution.
+4. **Role-Based Interfaces:** Provides separate operational interfaces for administrators and housekeeping personnel.
+5. **Privacy-Conscious Deployment:** Keeps video processing local, reducing dependence on external cloud infrastructure.
+
+### The Broader Engineering Direction
+
+Together, CivicEye 360 and MedicEYE demonstrate the application of a common Edge AI engineering foundation across two distinct domains: outdoor civic infrastructure and indoor healthcare facility safety.
+
+The progression reflects a shift from building an intelligent inspection system to developing an end-to-end operational platform where AI detections can trigger, track and verify real-world actions.
+
+**CivicEye 360 established the foundation. MedicEYE expands its application.**
+---
 ## Enterprise Deployment Note
 
 In large hospital chains operating locked-down proprietary VMS ecosystems (e.g., encrypted enterprise CCTV VLANs and strict rogue-AP policies), introducing standalone Wi-Fi routers or uncertified third-party appliances typically faces corporate IT/compliance restrictions regardless of local-only architecture. This repository is best suited for **mid-sized clinics, standalone facilities, commercial buildings, campus labs, or edge-AI R&D teams** looking for a reproducible, low-cost local vision pipeline.
