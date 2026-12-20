@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MedicEYE | On-Premise Floor Hazard AI</title>
+  <link rel="icon" type="image/jpeg" href="/static/tanjo_logo.jpg" />
+  <link rel="apple-touch-icon" href="/static/tanjo_logo.jpg" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #162036;
+      --surface-3: #1e293b;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.3);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --blue: #0ea5e9;
+      --blue-dark: #0284c7;
+      --teal: #14b8a6;
+      --purple: #a855f7;
+      --danger: #f43f5e;
+      --danger-bg: rgba(244, 63, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --ok: #10b981;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --radius: 14px;
+      --sidebar-w: 245px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; }
+    body { background: radial-gradient(circle at top right, #111c38 0%, var(--bg) 55%); color: var(--text); min-height: 100vh; font-size: 14px; }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    button { cursor: pointer; font-family: inherit; }
+
+    /* LOGOS */
+    .brand-logo { height: 46px; max-width: 170px; width: auto; object-fit: contain; border-radius: 8px; mix-blend-mode: lighten; }
+    .brand-logo-lg { height: 68px; max-width: 190px; width: auto; object-fit: contain; border-radius: 10px; mix-blend-mode: lighten; }
+    img[src*="tanjo_logo"].brand-logo { height: 64px; max-width: 190px; }
+    img[src*="tanjo_logo"].brand-logo-lg { height: 96px; max-width: 220px; }
+    .brand-fallback { font-weight: 800; font-size: 14px; color: var(--teal); letter-spacing: 0.3px; }
+
+    /* BUTTONS & BADGES */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      transition: all 0.15s; white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--border-strong); background: var(--surface-3); }
+    .btn-primary { background: linear-gradient(135deg, var(--blue-dark), var(--teal)); border: none; color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-ok { background: linear-gradient(135deg, #059669, #10b981); border: none; color: #fff; }
+    .btn-warn { background: var(--warn-bg); border-color: rgba(245, 158, 11, 0.4); color: var(--warn); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-lg { min-height: 50px; font-size: 14.5px; font-weight: 700; width: 100%; border-radius: 11px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px;
+      border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-blue { background: rgba(14, 165, 233, 0.16); color: var(--blue); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+
+    /* LOGIN SCREEN */
+    #login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login-card {
+      background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6); width: 100%; max-width: 430px; padding: 32px;
+    }
+    .brand-row { display: flex; align-items: center; justify-content: center; margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .login-title { font-size: 24px; font-weight: 800; letter-spacing: -0.4px; margin-bottom: 4px; }
+    .login-title span { color: var(--teal); }
+    .login-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 18px; background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+    .role-tab { padding: 10px; border: none; border-radius: 7px; background: transparent; font-weight: 600; font-size: 13px; color: var(--muted); }
+    .role-tab.active { background: linear-gradient(135deg, var(--blue-dark), var(--teal)); color: #fff; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.7px; }
+    .input, .select {
+      width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: 9px;
+      background: var(--bg); color: var(--text); font-size: 14px; outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18); }
+    .login-err { color: var(--danger); font-size: 13px; margin-top: 10px; text-align: center; min-height: 18px; }
+
+    /* ADMIN SHELL + SIDEBAR */
+    .cmd-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: var(--sidebar-w); background: rgba(15, 23, 42, 0.95); border-right: 1px solid var(--border);
+      position: fixed; top: 0; left: 0; bottom: 0; display: flex; flex-direction: column; z-index: 30;
+    }
+    .sidebar-brand { padding: 16px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+    .sidebar-logos { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+    .sidebar-wing { font-size: 11px; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: 0.6px; }
+    .sidebar-nav { flex: 1; padding: 14px 10px; display: flex; flex-direction: column; gap: 6px; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 13px; border: 1px solid transparent; border-radius: 10px;
+      background: transparent; color: var(--muted); font-size: 13.5px; font-weight: 600; text-align: left;
+    }
+    .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+    .nav-btn.active { background: rgba(20, 184, 166, 0.14); border-color: rgba(20, 184, 166, 0.3); color: var(--teal); }
+    .sidebar-footer { padding: 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+
+    .cmd-main { flex: 1; margin-left: var(--sidebar-w); display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 62px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20;
+    }
+    .cmd-content { padding: 22px 24px; max-width: 1520px; width: 100%; margin: 0 auto; }
+    .cmd-view { display: none; }
+    .cmd-view.active { display: block; }
+
+    /* KPIs & PANELS */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 18px; position: relative; overflow: hidden;
+    }
+    .kpi-card::after { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--blue), var(--teal)); opacity: 0.7; }
+    .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; }
+    .kpi-val { font-size: 26px; font-weight: 800; margin-top: 6px; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 18px; }
+    .panel-head { padding: 13px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .panel-head h2 { font-size: 15px; font-weight: 700; }
+    .panel-body { padding: 16px 18px; }
+
+    /* CAMERAS + FLOORPLAN GRID */
+    .cam-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 18px; }
+    .cam-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .cam-viewport { position: relative; width: 100%; aspect-ratio: 16 / 10; background: #020617; overflow: hidden; }
+    .cam-viewport img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cam-osd { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; pointer-events: none; }
+    .osd-pill { background: rgba(7, 11, 20, 0.78); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+    .rewind-bar {
+      padding: 10px 14px; background: #09101f; border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px; font-size: 12px;
+    }
+    .rewind-bar input[type="range"] { flex: 1; accent-color: var(--teal); cursor: pointer; }
+    .badge-muted { background: rgba(148, 163, 184, 0.16); color: var(--muted); }
+    .cam-footer { padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface-2); border-top: 1px solid var(--border); }
+
+    /* FLOORPLAN MAP */
+    .map-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: stretch; margin-bottom: 18px; }
+    .floorplan-svg { width: 100%; height: auto; display: block; background: #09101f; border-radius: 10px; border: 1px solid var(--border); }
+    @keyframes pulseRing { 0% { r: 10; opacity: 0.9; } 100% { r: 28; opacity: 0; } }
+    .hazard-pulse { animation: pulseRing 1.6s ease-out infinite; }
+
+    /* DISPATCH STRIP & TABLE */
+    .dispatch-list { display: flex; flex-direction: column; gap: 10px; max-height: 310px; overflow-y: auto; }
+    .inc-mini {
+      display: grid; grid-template-columns: 92px 1fr auto; gap: 12px; align-items: center;
+      padding: 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); cursor: pointer;
+    }
+    .inc-mini:hover { border-color: var(--teal); }
+    .inc-mini img { width: 92px; height: 62px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+
+    .toolbar { display: flex; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    th { padding: 11px 14px; background: var(--surface-2); border-bottom: 1px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+    td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: rgba(148, 163, 184, 0.06); }
+    .table-thumb { width: 80px; height: 52px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+
+    /* ANALYTICS & SETTINGS */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .hbar-row { margin-bottom: 14px; }
+    .hbar-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px; }
+    .hbar-track { height: 10px; background: var(--bg); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+    .hbar-fill { height: 100%; border-radius: 99px; }
+
+    /* ================= IPAD FLOOR KEEPER PORTAL ================= */
+    .keeper-header {
+      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border); padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .keeper-layout {
+      max-width: 1400px; margin: 0 auto; padding: 20px 24px;
+      display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 22px; align-items: start;
+    }
+    .keeper-map-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      overflow: hidden; position: sticky; top: 84px;
+    }
+    .keeper-map-legend {
+      display: flex; gap: 14px; padding: 12px 16px; background: var(--surface-2);
+      border-top: 1px solid var(--border); font-size: 12px; color: var(--muted);
+    }
+    .keeper-seg {
+      display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+      padding: 4px; border-radius: 12px; gap: 4px; margin-bottom: 16px;
+    }
+    .keeper-seg-btn {
+      padding: 10px 18px; border: none; border-radius: 9px; background: transparent;
+      color: var(--muted); font-weight: 700; font-size: 13.5px; transition: all 0.15s;
+    }
+    .keeper-seg-btn.active { background: linear-gradient(135deg, var(--blue-dark), var(--teal)); color: #fff; }
+
+    .keeper-list { display: flex; flex-direction: column; gap: 16px; }
+    .ktask-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      overflow: hidden; display: grid; grid-template-columns: 200px 1fr;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28); transition: border-color 0.15s;
+    }
+    .ktask-card.is-open { border-left: 4px solid var(--danger); }
+    .ktask-card.is-progress { border-left: 4px solid var(--warn); }
+    .ktask-card.is-done { border-left: 4px solid var(--ok); opacity: 0.72; }
+    .ktask-photo {
+      width: 100%; height: 100%; min-height: 175px; object-fit: cover; cursor: zoom-in;
+      background: #020617; display: block;
+    }
+    .ktask-body { padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .ktask-title { font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
+    .ktask-loc { font-size: 14px; font-weight: 600; color: var(--text); margin-top: 2px; }
+    .ktask-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .ktask-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ktask-actions.single { grid-template-columns: 1fr; }
+
+    /* DRAWER & LIGHTBOX & TOAST */
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); z-index: 60; display: none; }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; width: min(500px, 95vw);
+      background: var(--surface); border-left: 1px solid var(--border); z-index: 70;
+      display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.2s ease;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 20px; }
+    .drawer-foot { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+
+    #photo-modal {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.9); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; z-index: 90; padding: 20px; flex-direction: column; gap: 12px;
+    }
+    #photo-modal.open { display: flex; }
+    #photo-modal img { max-width: 94vw; max-height: 84vh; border-radius: 12px; border: 1px solid var(--border); }
+
+    .toast-wrap { position: fixed; top: 74px; right: 20px; z-index: 100; display: flex; flex-direction: column; gap: 8px; }
+    .toast { background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--teal); padding: 10px 14px; border-radius: 8px; font-size: 13px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .cam-grid, .map-grid, .two-col, .keeper-layout { grid-template-columns: 1fr; }
+      .keeper-map-card { position: static; }
+    }
+    @media (max-width: 820px) {
+      .sidebar { display: none; }
+      .cmd-main { margin-left: 0; }
+      .ktask-card { grid-template-columns: 1fr; }
+      .ktask-photo { height: 200px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= LOGIN SCREEN ================= -->
+  <section id="login-screen">
+    <div class="login-card">
+      <div class="brand-row">
+        <img src="/static/tanjo_logo.jpg" alt="TanJo Labs" class="brand-logo-lg" onerror="this.outerHTML='<span class=brand-fallback>TanJo Labs</span>'" />
+      </div>
+      <div class="login-title">Medic<span>EYE</span> Portal</div>
+      <div class="login-sub">Clinical Wing A • On-Premise Hazard AI</div>
+
+      <div class="role-tabs">
+        <button type="button" class="role-tab active" id="tab-admin" onclick="selectRole('admin')">Admin Console</button>
+        <button type="button" class="role-tab" id="tab-keeper" onclick="selectRole('keeper')">Floor Keeper (iPad)</button>
+      </div>
+
+      <form onsubmit="handleLogin(event)">
+        <div class="field">
+          <label>Username</label>
+          <input id="username" class="input" type="text" value="admin" required />
+        </div>
+        <div class="field">
+          <label>Password / PIN</label>
+          <input id="password" class="input" type="password" placeholder="Enter password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg">Sign In</button>
+        <div id="login-err" class="login-err"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= ADMIN PORTAL ================= -->
+  <section id="admin-portal" class="cmd-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-logos">
+          <img src="/static/tanjo_logo.jpg" alt="TanJo Labs" class="brand-logo" onerror="this.outerHTML='<span class=brand-fallback>TanJo Labs</span>'" />
+        </div>
+        <div class="sidebar-wing">Clinical Wing A</div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-view="monitor" onclick="switchView('monitor')"><span>Live Monitor &amp; Map</span></button>
+        <button class="nav-btn" data-view="dispatch" onclick="switchView('dispatch')"><span>Incident Dispatch</span><span class="badge badge-danger" id="nav-open-count">0</span></button>
+        <button class="nav-btn" data-view="analytics" onclick="switchView('analytics')"><span>Hygiene Analytics</span></button>
+        <button class="nav-btn" data-view="settings" onclick="switchView('settings')"><span>System &amp; Storage</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div style="font-size:12px;color:var(--muted);">Signed in as <strong style="color:var(--text);" id="sidebar-user">Admin</strong></div>
+        <button class="btn" onclick="logout()">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="cmd-main">
+      <header class="topbar">
+        <div><strong style="font-size:16px;" id="page-title">Live Monitor &amp; Floorplan Map</strong></div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="badge badge-ok"><span class="dot"></span> 100% On-Premise Edge AI</span>
+          <span class="mono" id="live-clock" style="font-size:12.5px;color:var(--muted);">--:--:--</span>
+        </div>
+      </header>
+
+      <main class="cmd-content">
+        <!-- VIEW 1: LIVE MONITOR & FLOORPLAN MAP -->
+        <div class="cmd-view active" id="view-monitor">
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Open Hazards</div><div class="kpi-val" style="color:var(--danger);" id="kpi-open">0</div><div class="kpi-sub">Verified &ge; 15s continuous</div></div>
+            <div class="kpi-card"><div class="kpi-label">Resolved Today</div><div class="kpi-val" style="color:var(--ok);" id="kpi-resolved">0</div><div class="kpi-sub">Photo-backed audit log</div></div>
+            <div class="kpi-card"><div class="kpi-label">Active Cameras</div><div class="kpi-val" id="kpi-cams">0 / 2</div><div class="kpi-sub">Clinical Wing A</div></div>
+            <div class="kpi-card"><div class="kpi-label">Hailo-8L Latency</div><div class="kpi-val" id="kpi-lat">-- ms</div><div class="kpi-sub" id="kpi-fps">-- FPS</div></div>
+          </div>
+
+          <div class="cam-grid">
+            <div class="cam-card">
+              <div class="cam-viewport">
+                <img id="img-cam1" src="/video_feed/cam1" alt="CAM-01" />
+                <div class="cam-osd">
+                  <span class="osd-pill"><span class="dot" id="dot-cam1" style="color:var(--muted);"></span> CAM-01 · Main Corridor</span>
+                  <span class="osd-pill" id="badge-cam1">CONNECTING</span>
+                </div>
+              </div>
+              <div class="cam-footer">
+                <div>
+                  <div style="font-weight:700;">Clinical Wing A — Main Corridor</div>
+                  <div style="font-size:11.5px;color:var(--muted);">Pi 5 Local Node • Hailo-8L</div>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-sm" id="rewind-btn-cam1" onclick="toggleRewind('cam1')">Rewind</button>
+                  <button class="btn btn-sm" id="freeze-cam1" onclick="toggleFreeze('cam1')">Freeze</button>
+                  <button class="btn btn-sm" onclick="takeSnapshot('cam1')">Snapshot</button>
+                </div>
+              </div>
+              <div class="rewind-bar hidden" id="rewind-bar-cam1">
+                <span class="badge badge-warn">PLAYBACK</span>
+                <input type="range" id="rewind-slider-cam1" min="0" max="0" value="0" oninput="scrubHistory('cam1', this.value)" />
+                <span class="mono" id="rewind-ts-cam1" style="min-width:62px;text-align:right;">--:--:--</span>
+                <button class="btn btn-sm btn-primary" onclick="exitRewind('cam1')">Live</button>
+              </div>
+            </div>
+
+            <div class="cam-card">
+              <div class="cam-viewport">
+                <img id="img-cam2" src="/video_feed/cam2" alt="CAM-02" />
+                <div class="cam-osd">
+                  <span class="osd-pill"><span class="dot" id="dot-cam2" style="color:var(--muted);"></span> CAM-02 · Reception</span>
+                  <span class="osd-pill" id="badge-cam2">OFFLINE</span>
+                </div>
+              </div>
+              <div class="cam-footer">
+                <div>
+                  <div style="font-weight:700;">Clinical Wing A — Reception / Lobby</div>
+                  <div style="font-size:11.5px;color:var(--muted);">Pi Zero 2 W LAN Stream</div>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-sm" id="rewind-btn-cam2" onclick="toggleRewind('cam2')">Rewind</button>
+                  <button class="btn btn-sm" id="freeze-cam2" onclick="toggleFreeze('cam2')">Freeze</button>
+                  <button class="btn btn-sm" onclick="takeSnapshot('cam2')">Snapshot</button>
+                </div>
+              </div>
+              <div class="rewind-bar hidden" id="rewind-bar-cam2">
+                <span class="badge badge-warn">PLAYBACK</span>
+                <input type="range" id="rewind-slider-cam2" min="0" max="0" value="0" oninput="scrubHistory('cam2', this.value)" />
+                <span class="mono" id="rewind-ts-cam2" style="min-width:62px;text-align:right;">--:--:--</span>
+                <button class="btn btn-sm btn-primary" onclick="exitRewind('cam2')">Live</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="map-grid">
+            <div class="panel" style="margin-bottom:0;">
+              <div class="panel-head">
+                <h2>Clinical Wing A — Live Hazard Map</h2>
+                <span style="font-size:12px;color:var(--muted);">Click pulsing marker to inspect photo</span>
+              </div>
+              <div class="panel-body" id="admin-map-slot"></div>
+            </div>
+
+            <div class="panel" style="margin-bottom:0;">
+              <div class="panel-head">
+                <h2>Recent Active Alerts</h2>
+                <button class="btn btn-sm" onclick="switchView('dispatch')">Full Log</button>
+              </div>
+              <div class="panel-body">
+                <div class="dispatch-list" id="live-dispatch-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: FULL INCIDENT DISPATCH TABLE -->
+        <div class="cmd-view" id="view-dispatch">
+          <div class="panel">
+            <div class="toolbar">
+              <input id="filter-search" class="input" style="max-width:240px;" placeholder="Search ID, location, hazard..." oninput="renderDispatchTable()" />
+              <select id="filter-status" class="select" style="max-width:160px;" onchange="renderDispatchTable()">
+                <option value="ALL">All Statuses</option>
+                <option value="OPEN">Open</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="RESOLVED">Resolved</option>
+                <option value="FALSE_ALARM">Waste Not Present</option>
+              </select>
+              <button class="btn btn-primary" style="margin-left:auto;" onclick="exportCSV()">Export CSV</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Photo</th><th>Incident ID</th><th>Camera &amp; Location</th><th>Hazard</th><th>Confidence</th><th>Timestamp</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody id="dispatch-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 3: HYGIENE ANALYTICS -->
+        <div class="cmd-view" id="view-analytics">
+          <div class="two-col">
+            <div class="panel"><div class="panel-head"><h2>Hazard Type Breakdown</h2></div><div class="panel-body" id="analytics-breakdown"></div></div>
+            <div class="panel"><div class="panel-head"><h2>Incidents by Camera Zone</h2></div><div class="panel-body" id="analytics-zones"></div></div>
+          </div>
+        </div>
+
+        <!-- VIEW 4: SYSTEM & STORAGE -->
+        <div class="cmd-view" id="view-settings">
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-head"><h2>Storage Archive Path</h2><span class="badge badge-ok">Active</span></div>
+              <div class="panel-body">
+                <p style="color:var(--muted);margin-bottom:10px;">Incident snapshots are stored locally on the Raspberry Pi 5:</p>
+                <div class="mono" id="storage-path-val" style="padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--teal);">Loading...</div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h2>Connect Secondary Camera (Pi Zero 2 W)</h2></div>
+              <div class="panel-body">
+                <div class="field">
+                  <label>CAM-02 MJPEG Stream URL</label>
+                  <input id="cam2-url-input" class="input mono" placeholder="http://192.168.x.x:8080/video_feed" />
+                </div>
+                <button class="btn btn-primary" onclick="saveCam2Url()">Connect CAM-02</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- ================= IPAD FLOOR KEEPER PORTAL ================= -->
+  <section id="keeper-portal" class="hidden">
+    <header class="keeper-header">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <img src="/static/tanjo_logo.jpg" alt="TanJo Labs" class="brand-logo" onerror="this.outerHTML='<span class=brand-fallback>TanJo Labs</span>'" />
+        <div style="width:1px;height:24px;background:var(--border);"></div>
+        <div>
+          <div style="font-weight:800;font-size:15px;">Medic<span style="color:var(--teal);">EYE</span> Floor Keeper</div>
+          <div style="font-size:11.5px;color:var(--muted);">Clinical Wing A</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span class="badge badge-danger" id="keeper-open-pill" style="padding:7px 14px;font-size:12.5px;">0 Open</span>
+        <button class="btn" onclick="logout()">Sign Out</button>
+      </div>
+    </header>
+
+    <div class="keeper-layout">
+      <!-- LEFT: LIVE FLOORPLAN MAP FOR KEEPER -->
+      <div class="keeper-map-card">
+        <div class="panel-head">
+          <h2>Live Floor Hazard Map</h2>
+          <span style="font-size:12px;color:var(--muted);">Tap marker to view photo</span>
+        </div>
+        <div class="panel-body" id="keeper-map-slot"></div>
+        <div class="keeper-map-legend">
+          <span style="display:inline-flex;align-items:center;gap:6px;"><span class="dot" style="color:var(--danger);"></span> Active Hazard</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;"><span class="dot" style="color:var(--ok);"></span> Clear &amp; Live</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;"><span class="dot" style="color:var(--muted);"></span> Offline</span>
+        </div>
+      </div>
+
+      <!-- RIGHT: CLEAN TOUCH-FRIENDLY TASK QUEUE -->
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:4px;">
+          <div class="keeper-seg">
+            <button class="keeper-seg-btn active" id="ktab-open" onclick="setKeeperTab('OPEN')">Active Tasks</button>
+            <button class="keeper-seg-btn" id="ktab-done" onclick="setKeeperTab('RESOLVED')">Completed Today</button>
+          </div>
+          <span class="mono" id="keeper-clock" style="font-size:12.5px;color:var(--muted);">--:--:--</span>
+        </div>
+        <div class="keeper-list" id="keeper-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EVIDENCE SLIDE-OVER DRAWER -->
+  <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="evidence-drawer">
+    <div class="drawer-head">
+      <strong id="drawer-title">Incident Evidence</strong>
+      <button class="btn btn-sm" onclick="closeDrawer()">Close</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+    <div class="drawer-foot" id="drawer-foot"></div>
+  </aside>
+
+  <!-- PHOTO LIGHTBOX -->
+  <div id="photo-modal" onclick="this.classList.remove('open')">
+    <img id="modal-img" src="" alt="Zoomed Snapshot" />
+    <span id="modal-cap" style="color:var(--muted);font-size:13px;"></span>
+  </div>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
+
+  <script>
+    const SESSION_KEY = "mediceye_user_session";
+    let currentUser = null;
+    let incidents = [];
+    let latestStatus = null;
+    let keeperTab = "OPEN";
+    let statusInterval = null;
+
+    function buildFloorplanSVG(prefix) {
+      return `
+        <svg class="floorplan-svg" viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+          <rect x="18" y="18" width="604" height="244" rx="10" fill="#0c1528" stroke="#334155" stroke-width="2"/>
+          <rect x="28" y="28" width="135" height="72" rx="4" fill="#131f38" stroke="#1e293b"/>
+          <text x="95" y="68" text-anchor="middle" fill="#64748b" font-size="11" font-weight="600">ADMIN OFFICE A</text>
+          <rect x="173" y="28" width="145" height="72" rx="4" fill="#131f38" stroke="#1e293b"/>
+          <text x="245" y="68" text-anchor="middle" fill="#64748b" font-size="11" font-weight="600">CONFERENCE ROOM</text>
+          <rect x="328" y="28" width="145" height="72" rx="4" fill="#131f38" stroke="#1e293b"/>
+          <text x="400" y="68" text-anchor="middle" fill="#64748b" font-size="11" font-weight="600">NURSING DESK</text>
+          <rect x="483" y="28" width="129" height="72" rx="4" fill="#131f38" stroke="#1e293b"/>
+          <text x="547" y="68" text-anchor="middle" fill="#64748b" font-size="11" font-weight="600">LIFT LOBBY</text>
+
+          <rect x="28" y="108" width="584" height="68" rx="4" fill="rgba(20, 184, 166, 0.07)" stroke="rgba(20, 184, 166, 0.3)" stroke-dasharray="5 4"/>
+          <text x="320" y="146" text-anchor="middle" fill="#14b8a6" font-size="12" font-weight="700" opacity="0.55">MAIN CORRIDOR &amp; RECEPTION</text>
+
+          <rect x="28" y="184" width="190" height="68" rx="4" fill="#131f38" stroke="#1e293b"/>
+          <text x="123" y="222" text-anchor="middle" fill="#64748b" font-size="11" font-weight="600">WARD A / RECORDS</text>
+          <rect x="228" y="184" width="185" height="68" rx="4" fill="#131f38" stroke="#1e293b"/>
+          <text x="320" y="222" text-anchor="middle" fill="#64748b" font-size="11" font-weight="600">WAITING BAY</text>
+          <rect x="423" y="184" width="189" height="68" rx="4" fill="#131f38" stroke="#1e293b"/>
+          <text x="517" y="222" text-anchor="middle" fill="#64748b" font-size="11" font-weight="600">RECEPTION DESK</text>
+
+          <g style="cursor:pointer;" onclick="focusCamIncident('cam1')">
+            <circle id="${prefix}-cam1-pulse" cx="170" cy="142" r="10" fill="none" stroke="#f43f5e" stroke-width="3" class="hidden"/>
+            <circle id="${prefix}-cam1-dot" cx="170" cy="142" r="11" fill="#10b981" stroke="#070b14" stroke-width="3"/>
+            <text x="170" y="122" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="700">CAM-01</text>
+          </g>
+          <g style="cursor:pointer;" onclick="focusCamIncident('cam2')">
+            <circle id="${prefix}-cam2-pulse" cx="485" cy="142" r="10" fill="none" stroke="#f43f5e" stroke-width="3" class="hidden"/>
+            <circle id="${prefix}-cam2-dot" cx="485" cy="142" r="11" fill="#64748b" stroke="#070b14" stroke-width="3"/>
+            <text x="485" y="122" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="700">CAM-02</text>
+          </g>
+        </svg>`;
+    }
+
+    document.getElementById("admin-map-slot").innerHTML = buildFloorplanSVG("amap");
+    document.getElementById("keeper-map-slot").innerHTML = buildFloorplanSVG("kmap");
+
+    function toast(msg) {
+      const wrap = document.getElementById("toast-wrap");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function selectRole(role) {
+      document.getElementById("tab-admin").classList.toggle("active", role === "admin");
+      document.getElementById("tab-keeper").classList.toggle("active", role === "keeper");
+      document.getElementById("username").value = role;
+      document.getElementById("password").value = "";
+      document.getElementById("password").focus();
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+      const errEl = document.getElementById("login-err");
+      errEl.textContent = "";
+      try {
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+        if (!res.ok) throw new Error("Invalid username or password");
+        currentUser = await res.json();
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        enterApp();
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
+    }
+
+    function enterApp() {
+      document.getElementById("login-screen").classList.add("hidden");
+      if (currentUser.role === "admin") {
+        document.getElementById("admin-portal").classList.remove("hidden");
+        document.getElementById("keeper-portal").classList.add("hidden");
+        document.getElementById("sidebar-user").textContent = currentUser.name;
+      } else {
+        document.getElementById("keeper-portal").classList.remove("hidden");
+        document.getElementById("admin-portal").classList.add("hidden");
+      }
+      fetchStatus();
+      fetchIncidents();
+      connectWS();
+      if (!statusInterval) statusInterval = setInterval(fetchStatus, 2500);
+    }
+
+    function logout() {
+      localStorage.removeItem(SESSION_KEY);
+      location.reload();
+    }
+
+    function switchView(v) {
+      const titles = {
+        monitor: "Live Monitor & Floorplan Map",
+        dispatch: "Incident Dispatch Center",
+        analytics: "Hygiene Analytics",
+        settings: "System & Storage"
+      };
+      document.querySelectorAll(".cmd-view").forEach(el => el.classList.remove("active"));
+      document.getElementById("view-" + v).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+      document.getElementById("page-title").textContent = titles[v];
+      if (v === "analytics") renderAnalytics();
+    }
+
+    async function fetchStatus() {
+      try {
+        const res = await fetch("/api/status");
+        latestStatus = await res.json();
+        const c1 = latestStatus.cameras.cam1;
+        const c2 = latestStatus.cameras.cam2;
+
+        updateCamUI("cam1", c1);
+        updateCamUI("cam2", c2);
+
+        document.getElementById("kpi-cams").textContent = `${(c1.online ? 1 : 0) + (c2.online ? 1 : 0)} / 2`;
+        document.getElementById("kpi-lat").textContent = `${latestStatus.latency_ms} ms`;
+        document.getElementById("kpi-fps").textContent = `${latestStatus.fps} FPS`;
+        document.getElementById("storage-path-val").textContent = latestStatus.storage_path;
+        updateFloorplanMaps();
+      } catch {}
+    }
+
+    function updateCamUI(cid, cam) {
+      const badge = document.getElementById("badge-" + cid);
+      const dot = document.getElementById("dot-" + cid);
+      const fBtn = document.getElementById("freeze-" + cid);
+      if (cam.frozen) {
+        badge.textContent = "FROZEN";
+        dot.style.color = "var(--warn)";
+        fBtn.textContent = "Resume";
+        fBtn.classList.add("btn-warn");
+      } else if (cam.online) {
+        badge.textContent = "LIVE";
+        dot.style.color = "var(--ok)";
+        fBtn.textContent = "Freeze";
+        fBtn.classList.remove("btn-warn");
+      } else {
+        badge.textContent = "OFFLINE";
+        dot.style.color = "var(--muted)";
+      }
+    }
+
+    async function toggleFreeze(cid) {
+      const res = await fetch(`/api/camera/${cid}/freeze`, { method: "POST" });
+      const data = await res.json();
+      toast(`${cid.toUpperCase()} ${data.frozen ? "Frozen" : "Resumed"}`);
+      fetchStatus();
+    }
+
+    async function takeSnapshot(cid) {
+      const res = await fetch(`/api/camera/${cid}/snapshot`, { method: "POST" });
+      if (!res.ok) return toast("Camera has no active frame yet");
+      const data = await res.json();
+      toast(`Saved snapshot: ${data.filename}`);
+      openPhoto(data.image_url, data.filename);
+    }
+
+    async function saveCam2Url() {
+      const url = document.getElementById("cam2-url-input").value.trim();
+      if (!url) return;
+      await fetch("/api/config/cam2", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url })
+      });
+      toast("CAM-02 stream URL updated");
+      fetchStatus();
+    }
+
+    async function fetchIncidents() {
+      const res = await fetch("/api/incidents");
+      const data = await res.json();
+      incidents = data.incidents || [];
+      renderAll();
+    }
+
+    async function updateStatus(id, status) {
+      await fetch(`/api/incidents/${id}/status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status, actor: currentUser.name })
+      });
+      toast(`${id} marked ${status.replace("_", " ")}`);
+      await fetchIncidents();
+      if (document.getElementById("evidence-drawer").classList.contains("open")) openDrawer(id);
+    }
+
+    function updateFloorplanMaps() {
+      ["amap", "kmap"].forEach(prefix => {
+        ["cam1", "cam2"].forEach(cid => {
+          const hasOpen = incidents.some(i => i.camera_id === cid && (i.status === "OPEN" || i.status === "IN_PROGRESS"));
+          const online = latestStatus && latestStatus.cameras[cid].online;
+          const dot = document.getElementById(`${prefix}-${cid}-dot`);
+          const pulse = document.getElementById(`${prefix}-${cid}-pulse`);
+          if (!dot || !pulse) return;
+          if (hasOpen) {
+            dot.setAttribute("fill", "#f43f5e");
+            pulse.classList.remove("hidden");
+            pulse.classList.add("hazard-pulse");
+          } else {
+            dot.setAttribute("fill", online ? "#10b981" : "#64748b");
+            pulse.classList.add("hidden");
+            pulse.classList.remove("hazard-pulse");
+          }
+        });
+      });
+    }
+
+    function focusCamIncident(cid) {
+      const inc = incidents.find(i => i.camera_id === cid && (i.status === "OPEN" || i.status === "IN_PROGRESS"));
+      if (!inc) return toast(`${cid.toUpperCase()} zone is currently clear`);
+      if (currentUser && currentUser.role === "admin") openDrawer(inc.id);
+      else openPhoto(inc.image_url, `${inc.hazard_type} — ${inc.location} (${inc.camera_name})`);
+    }
+
+    const rewindState = { cam1: { active: false, timestamps: [] }, cam2: { active: false, timestamps: [] } };
+
+    async function toggleRewind(cid) {
+      if (rewindState[cid].active) return exitRewind(cid);
+      const res = await fetch(`/api/camera/${cid}/history`);
+      const data = await res.json();
+      if (!data.count) return toast("No history buffered yet — wait a few seconds.");
+      rewindState[cid] = { active: true, timestamps: data.timestamps };
+      const slider = document.getElementById(`rewind-slider-${cid}`);
+      slider.max = data.count - 1;
+      slider.value = data.count - 1;
+      document.getElementById(`rewind-bar-${cid}`).classList.remove("hidden");
+      document.getElementById(`rewind-btn-${cid}`).classList.add("btn-warn");
+      scrubHistory(cid, data.count - 1);
+    }
+
+    function scrubHistory(cid, idx) {
+      const i = parseInt(idx, 10);
+      document.getElementById(`rewind-ts-${cid}`).textContent = rewindState[cid].timestamps[i] || "--:--:--";
+      document.getElementById(`img-${cid}`).src = `/api/camera/${cid}/history/${i}?t=${Date.now()}`;
+    }
+
+    function exitRewind(cid) {
+      rewindState[cid].active = false;
+      document.getElementById(`rewind-bar-${cid}`).classList.add("hidden");
+      document.getElementById(`rewind-btn-${cid}`).classList.remove("btn-warn");
+      document.getElementById(`img-${cid}`).src = `/video_feed/${cid}?t=${Date.now()}`;
+    }
+
+    function statusBadge(s) {
+      if (s === "OPEN") return "badge-danger";
+      if (s === "IN_PROGRESS") return "badge-warn";
+      if (s === "FALSE_ALARM") return "badge-muted";
+      return "badge-ok";
+    }
+
+    function formatStatus(s) {
+      return s === "FALSE_ALARM" ? "WASTE NOT PRESENT" : s.replace("_", " ");
+    }
+
+    function renderAll() {
+      const openList = incidents.filter(i => (i.status === "OPEN" || i.status === "IN_PROGRESS"));
+      const resList = incidents.filter(i => i.status === "RESOLVED");
+
+      document.getElementById("kpi-open").textContent = openList.length;
+      document.getElementById("kpi-resolved").textContent = resList.length;
+      document.getElementById("nav-open-count").textContent = openList.length;
+      document.getElementById("keeper-open-pill").textContent = `${openList.length} Open`;
+
+      const strip = document.getElementById("live-dispatch-list");
+      strip.innerHTML = openList.length
+        ? openList.slice(0, 6).map(i => `
+            <div class="inc-mini" onclick="openDrawer('${i.id}')">
+              <img src="${i.image_url}" />
+              <div>
+                <div style="font-weight:700;">${i.hazard_type} (${Math.round(i.confidence * 100)}%)</div>
+                <div style="font-size:12px;color:var(--muted);">${i.camera_name} • ${i.timestamp.replace("T", " ")}</div>
+              </div>
+              <span class="badge ${statusBadge(i.status)}">${formatStatus(i.status)}</span>
+            </div>`).join("")
+        : `<div style="text-align:center;padding:40px 10px;color:var(--muted);">No active hazards in Clinical Wing A.</div>`;
+
+      renderDispatchTable();
+      renderKeeper();
+      updateFloorplanMaps();
+    }
+
+    function renderDispatchTable() {
+      const q = (document.getElementById("filter-search").value || "").toLowerCase();
+      const st = document.getElementById("filter-status").value;
+      const list = incidents.filter(i => {
+        if (st !== "ALL" && i.status !== st) return false;
+        if (q && !(i.id + i.location + i.hazard_type + i.camera_name).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById("dispatch-tbody").innerHTML = list.length
+        ? list.map(i => `
+            <tr onclick="openDrawer('${i.id}')">
+              <td><img class="table-thumb" src="${i.image_url}" /></td>
+              <td class="mono" style="font-weight:700;">${i.id}</td>
+              <td><strong>${i.camera_name}</strong><div style="font-size:11.5px;color:var(--muted);">${i.location}</div></td>
+              <td>${i.hazard_type}</td>
+              <td class="mono">${Math.round(i.confidence * 100)}%</td>
+              <td class="mono" style="font-size:12px;">${i.timestamp.replace("T", " ")}</td>
+              <td><span class="badge ${statusBadge(i.status)}">${formatStatus(i.status)}</span></td>
+              <td><button class="btn btn-sm">Inspect</button></td>
+            </tr>`).join("")
+        : `<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--muted);">No matching incidents.</td></tr>`;
+    }
+
+    function setKeeperTab(tab) {
+      keeperTab = tab;
+      document.getElementById("ktab-open").classList.toggle("active", tab === "OPEN");
+      document.getElementById("ktab-done").classList.toggle("active", tab === "RESOLVED");
+      renderKeeper();
+    }
+
+    function renderKeeper() {
+      const list = incidents.filter(i => keeperTab === "OPEN" ? (i.status === "OPEN" || i.status === "IN_PROGRESS") : i.status === "RESOLVED");
+      const grid = document.getElementById("keeper-grid");
+      grid.innerHTML = list.length
+        ? list.map(i => {
+            const cls = i.status === "RESOLVED" ? "is-done" : (i.status === "IN_PROGRESS" ? "is-progress" : "is-open");
+            const actions = i.status === "OPEN"
+              ? `<div class="ktask-actions">
+                   <button class="btn btn-primary btn-lg" onclick="updateStatus('${i.id}', 'IN_PROGRESS')">On My Way</button>
+                   <button class="btn btn-ok btn-lg" onclick="updateStatus('${i.id}', 'RESOLVED')">Mark Clean</button>
+                 </div>
+                 <button class="btn btn-sm" style="width:100%;color:var(--muted);" onclick="updateStatus('${i.id}', 'FALSE_ALARM')">Waste Not Present (False Alarm)</button>`
+              : (i.status === "IN_PROGRESS"
+                  ? `<div class="ktask-actions">
+                       <button class="btn btn-ok btn-lg" onclick="updateStatus('${i.id}', 'RESOLVED')">Mark Clean</button>
+                       <button class="btn btn-lg" style="color:var(--muted);" onclick="updateStatus('${i.id}', 'FALSE_ALARM')">Waste Not Present</button>
+                     </div>`
+                  : `<div style="font-size:12.5px;color:var(--ok);font-weight:700;">${i.status === "FALSE_ALARM" ? "Dismissed (Waste Not Present)" : "Cleared"} by ${i.resolved_by || "Staff"}</div>`);
+
+            return `
+              <div class="ktask-card ${cls}">
+                <img class="ktask-photo" src="${i.image_url}" onclick="openPhoto('${i.image_url}', '${i.id} — ${i.location}')" />
+                <div class="ktask-body">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                      <div class="ktask-title" style="color:${i.status === "RESOLVED" ? "var(--ok)" : "var(--danger)"};">${i.hazard_type}</div>
+                      <span class="badge ${statusBadge(i.status)}">${formatStatus(i.status)}</span>
+                    </div>
+                    <div class="ktask-loc">${i.location} (${i.camera_name})</div>
+                    <div class="ktask-meta mono">${i.id} • ${i.timestamp.replace("T", " ")}</div>
+                  </div>
+                  ${actions}
+                </div>
+              </div>`;
+          }).join("")
+        : `<div class="panel" style="padding:48px 20px;text-align:center;color:var(--muted);">
+             <strong style="color:var(--text);font-size:16px;">All Clear</strong>
+             <p style="margin-top:6px;">No ${keeperTab === "OPEN" ? "active floor hazards" : "completed tasks"} in Clinical Wing A.</p>
+           </div>`;
+    }
+
+    function renderAnalytics() {
+      const wet = incidents.filter(i => i.hazard_type === "Wet Hazard").length;
+      const lit = incidents.filter(i => i.hazard_type === "Litter").length;
+      const tot = Math.max(1, wet + lit);
+      document.getElementById("analytics-breakdown").innerHTML = `
+        <div class="hbar-row"><div class="hbar-head"><span>Wet Hazard</span><span class="mono">${wet}</span></div><div class="hbar-track"><div class="hbar-fill" style="width:${(wet/tot)*100}%;background:var(--danger);"></div></div></div>
+        <div class="hbar-row"><div class="hbar-head"><span>Litter</span><span class="mono">${lit}</span></div><div class="hbar-track"><div class="hbar-fill" style="width:${(lit/tot)*100}%;background:var(--blue);"></div></div></div>`;
+
+      const c1 = incidents.filter(i => i.camera_id === "cam1").length;
+      const c2 = incidents.filter(i => i.camera_id === "cam2").length;
+      const ctot = Math.max(1, c1 + c2);
+      document.getElementById("analytics-zones").innerHTML = `
+        <div class="hbar-row"><div class="hbar-head"><span>CAM-01 · Main Corridor</span><span class="mono">${c1}</span></div><div class="hbar-track"><div class="hbar-fill" style="width:${(c1/ctot)*100}%;background:var(--teal);"></div></div></div>
+        <div class="hbar-row"><div class="hbar-head"><span>CAM-02 · Reception</span><span class="mono">${c2}</span></div><div class="hbar-track"><div class="hbar-fill" style="width:${(c2/ctot)*100}%;background:var(--purple);"></div></div></div>`;
+    }
+
+    function openDrawer(id) {
+      const inc = incidents.find(i => i.id === id);
+      if (!inc) return;
+      document.getElementById("drawer-title").textContent = `${inc.id} — ${inc.hazard_type}`;
+      document.getElementById("drawer-body").innerHTML = `
+        <img src="${inc.image_url}" style="width:100%;border-radius:10px;border:1px solid var(--border);margin-bottom:16px;cursor:zoom-in;" onclick="openPhoto('${inc.image_url}', '${inc.id}')" />
+        <div style="display:grid;grid-template-columns:120px 1fr;gap:8px;font-size:13px;background:var(--surface-2);padding:14px;border-radius:10px;border:1px solid var(--border);">
+          <span style="color:var(--muted);">Status</span><span><span class="badge ${statusBadge(inc.status)}">${formatStatus(inc.status)}</span></span>
+          <span style="color:var(--muted);">Camera</span><strong>${inc.camera_name}</strong>
+          <span style="color:var(--muted);">Location</span><strong>${inc.location}</strong>
+          <span style="color:var(--muted);">Confidence</span><strong class="mono">${Math.round(inc.confidence * 100)}%</strong>
+          <span style="color:var(--muted);">Detected At</span><span class="mono">${inc.timestamp.replace("T", " ")}</span>
+          ${inc.resolved_by ? `<span style="color:var(--muted);">Resolved By</span><span>${inc.resolved_by}</span>` : ""}
+        </div>`;
+      document.getElementById("drawer-foot").innerHTML = `
+        <a class="btn" href="${inc.image_url}" download="${inc.id}.jpg">Download JPG</a>
+        ${inc.status === "OPEN" ? `<button class="btn btn-primary" onclick="updateStatus('${inc.id}', 'IN_PROGRESS')">Mark In Progress</button>` : ""}
+        ${(inc.status === "OPEN" || inc.status === "IN_PROGRESS") ? `<button class="btn" onclick="updateStatus('${inc.id}', 'FALSE_ALARM')">Waste Not Present</button>` : ""}
+        ${(inc.status === "OPEN" || inc.status === "IN_PROGRESS") ? `<button class="btn btn-ok" onclick="updateStatus('${inc.id}', 'RESOLVED')">Mark Resolved</button>` : ""}`;
+      document.getElementById("drawer-backdrop").classList.add("open");
+      document.getElementById("evidence-drawer").classList.add("open");
+    }
+
+    function closeDrawer() {
+      document.getElementById("drawer-backdrop").classList.remove("open");
+      document.getElementById("evidence-drawer").classList.remove("open");
+    }
+
+    function openPhoto(url, cap) {
+      document.getElementById("modal-img").src = url;
+      document.getElementById("modal-cap").textContent = cap || "";
+      document.getElementById("photo-modal").classList.add("open");
+    }
+
+    function exportCSV() {
+      const rows = ["ID,Camera,Location,Hazard,Confidence,Timestamp,Status"];
+      incidents.forEach(i => rows.push(`${i.id},${i.camera_name},"${i.location}",${i.hazard_type},${i.confidence},${i.timestamp},${i.status}`));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
+      a.download = "mediceye_incidents.csv";
+      a.click();
+    }
+
+    function connectWS() {
+      const proto = location.protocol === "https:" ? "wss" : "ws";
+      const ws = new WebSocket(`${proto}://${location.host}/ws`);
+      ws.onmessage = () => fetchIncidents();
+      ws.onclose = () => setTimeout(connectWS, 3000);
+    }
+
+    setInterval(() => {
+      const t = new Date().toLocaleTimeString([], { hour12: false });
+      const el = document.getElementById("live-clock");
+      if (el) el.textContent = t;
+      const kel = document.getElementById("keeper-clock");
+      if (kel) kel.textContent = t;
+    }, 1000);
+
+    (function restoreSession() {
+      try {
+        const saved = localStorage.getItem(SESSION_KEY);
+        if (saved) {
+          currentUser = JSON.parse(saved);
+          if (currentUser && currentUser.role) enterApp();
+        }
+      } catch {
+        localStorage.removeItem(SESSION_KEY);
+      }
+    })();
+  </script>
+</body>
+</html>
