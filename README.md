@@ -13,6 +13,8 @@
 </p>
 
 **Engineered by TanJo Labs**
+<img width="2875" height="1501" alt="{EB367898-933A-4CFA-9E79-A6F6B6EE5E01}" src="https://github.com/user-attachments/assets/edc905fd-1717-4934-bd0b-ee20c74cbaff" />
+
 
 MedicEYE is a 100% on-premise computer vision and facility dispatch system built on **Raspberry Pi 5 (8GB)** and the **Hailo-8L (13 TOPS) NPU**. Designed for high-traffic indoor corridors—such as hospitals, clinics, and commercial lobbies—it detects **wet floor hazards** (transparent water spills, colored liquids, surface sheen/stains) and **floor litter** in real time, then dispatches photo-verified cleanup tickets to housekeeping staff over an isolated local LAN with **zero cloud video upload**.
 
