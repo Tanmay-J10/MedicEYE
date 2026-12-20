@@ -56,6 +56,7 @@ MedicEYE is a 100% on-premise computer vision and facility dispatch system built
 
 ---
 
+
 ## Implementation Status vs. Roadmap
 
 | Capability | Status | Details |
